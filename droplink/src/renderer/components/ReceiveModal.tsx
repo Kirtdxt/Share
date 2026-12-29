@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatBytes } from "../../shared/format";
 import { IncomingOfferPrompt } from "../../shared/types";
+import { IconFile, IconReceive } from "./Icons";
 
 interface ReceiveModalProps {
   offer: IncomingOfferPrompt;
@@ -14,48 +15,31 @@ export default function ReceiveModal({ offer, onRespond }: ReceiveModalProps) {
   return (
     <div className="modal-backdrop">
       <div className="modal-card">
-        <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>Incoming DropLink</h2>
-        <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>
-          <strong>{offer.senderName}</strong> wants to send{" "}
-          <strong>
-            {fileLabel}, {formatBytes(offer.totalBytes)}
-          </strong>
-        </p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+          <div className="dropzone-icon-wrap" style={{ width: 42, height: 42 }}>
+            <IconReceive size={20} />
+          </div>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 17 }}>Incoming Transfer</h2>
+            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--text-muted)" }}>
+              <strong>{offer.senderName}</strong> wants to send{" "}
+              <strong>
+                {fileLabel}, {formatBytes(offer.totalBytes)}
+              </strong>
+            </p>
+          </div>
+        </div>
 
-        <div
-          style={{
-            marginTop: 14,
-            maxHeight: 170,
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: 6
-          }}
-        >
+        <div className="offer-file-list">
           {offer.files.slice(0, 20).map((file) => (
-            <div
-              key={file.index}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: 12,
-                padding: "7px 10px",
-                borderRadius: 8,
-                background: "var(--bg)",
-                border: "1px solid var(--border)"
-              }}
-            >
-              <span
-                style={{
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                  maxWidth: 280
-                }}
-              >
-                {file.relativePath}
+            <div key={file.index} className="offer-file-row">
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+                <IconFile size={13} />
+                <span className="offer-file-name">{file.relativePath}</span>
               </span>
-              <span style={{ color: "var(--text-muted)" }}>{formatBytes(file.size)}</span>
+              <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>
+                {formatBytes(file.size)}
+              </span>
             </div>
           ))}
           {offer.files.length > 20 && (
@@ -66,16 +50,7 @@ export default function ReceiveModal({ offer, onRespond }: ReceiveModalProps) {
         </div>
 
         {!offer.isTrustedContact && offer.senderFingerprint && (
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 14,
-              fontSize: 13,
-              cursor: "pointer"
-            }}
-          >
+          <label className="trust-check">
             <input
               type="checkbox"
               checked={trustSender}
@@ -86,10 +61,7 @@ export default function ReceiveModal({ offer, onRespond }: ReceiveModalProps) {
         )}
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
-          <button
-            className="btn"
-            onClick={() => onRespond(offer.transferId, false, false)}
-          >
+          <button className="btn" onClick={() => onRespond(offer.transferId, false, false)}>
             Decline
           </button>
           <button
